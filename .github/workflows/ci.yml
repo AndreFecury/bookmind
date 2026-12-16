@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: bookmind
+          POSTGRES_PASSWORD: bookmind
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bookmind"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Em CI o banco é obrigatório: sem ele os testes de integração FALHAM em vez de serem pulados.
+      REQUIRE_DB: "1"
+      TEST_DATABASE_URL: postgres://bookmind:bookmind@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Testes (unidade + integração contra Postgres com pgvector)
+        run: pnpm --filter @bookmind/api test
+      - name: Build da API
+        run: pnpm --filter @bookmind/api build
