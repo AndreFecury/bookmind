@@ -100,7 +100,7 @@ Os testes de integração usam um Postgres de verdade: por padrão `postgres://b
 - 67 testes no total: 37 de unidade e 30 de integração (inclui um teste de que **um usuário não lê o livro de outro** em todas as rotas, e um de RLS com role restrita).
 - Fumaça por HTTP real (socket) do Explicar em streaming.
 - CI no GitHub Actions verde com `pgvector/pgvector:pg16` de verdade: install, typecheck (api, shared, mobile), lint, 67 testes e build da API.
-- App: `tsc` sem erros, `expo prebuild` ok, teste do parser de SSE.
+- App: `tsc` sem erros, `expo prebuild` ok, teste do parser de SSE e **build de debug do Android no GitHub Actions verde** (o APK é gerado, mas nunca foi instalado).
 
 **Escrito, mas ainda NÃO executado:**
 
