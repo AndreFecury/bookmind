@@ -48,8 +48,8 @@ export class HybridRetriever {
     // Uma única query executa as duas buscas e funde por RRF no banco.
     // user_id + book_id SEMPRE presentes (isolamento explícito, além de RLS).
     //
-    // TODO(bug conhecido, ver HANDOFF.md #1): a guarda `$7::text IS NOT NULL` não cobre
-    // string vazia. Trocar por `$7 <> ''` e testar com uma query sem termos ("e o?").
+    // Bug #1 (HANDOFF) corrigido: a guarda do tsquery agora é `$7::text <> ''` (passamos '' quando a
+    // query não tem termos) e o to_tsquery recebe NULLIF($7,''), então nunca é avaliado com texto vazio.
     const sql = `
       WITH vec AS (
         SELECT c.id, ROW_NUMBER() OVER (ORDER BY c.embedding <=> $3::vector) AS rnk
@@ -63,8 +63,8 @@ export class HybridRetriever {
       ),
       kw AS (
         SELECT c.id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(c.tsv, q.query) DESC) AS rnk
-        FROM book_chunks c, to_tsquery('simple', $7) AS q(query)
-        WHERE $7::text IS NOT NULL
+        FROM book_chunks c, to_tsquery('simple', NULLIF($7::text, '')) AS q(query)
+        WHERE $7::text <> ''
           AND c.user_id = $1 AND c.book_id = $2
           AND c.tsv @@ q.query
           AND ($6::int IS NULL OR c.chapter_id IN (SELECT id FROM chapters WHERE book_id = $2 AND idx = $6))
@@ -87,7 +87,7 @@ export class HybridRetriever {
       ORDER BY f.score DESC, c.chunk_index ASC
       LIMIT $9`;
 
-    // Nota: to_tsquery com $7 NULL falha; usamos '' quando não há termos e o WHERE $7 IS NOT NULL a neutraliza.
+    // Sem termos úteis passamos '' e a busca por palavra-chave fica vazia; só a busca vetorial responde.
     const { rows } = await this.db.query(sql, [
       p.userId,
       p.bookId,

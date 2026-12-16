@@ -2,13 +2,13 @@ import PgBoss from "pg-boss";
 import type { Db, Logger, Storage } from "../types/infra";
 import { withUser } from "../types/infra";
 import { chunkBook, extractEpub, extractTxt, type ExtractedBook } from "../rag/chunker";
-import type { EmbeddingService } from "../rag/embedding.service";
+import { EmbeddingError, type EmbeddingService } from "../rag/embedding.service";
 
 export const INGEST_QUEUE = "ingest-book";
 
 export interface IngestJob { bookId: string; userId: string }
 
-interface Deps {
+export interface IngestDeps {
   boss: PgBoss;
   db: Db;
   storage: Storage;
@@ -18,26 +18,53 @@ interface Deps {
 
 const MAX_BOOK_BYTES = 100 * 1024 * 1024;
 
-export async function registerIngestionWorker(deps: Deps) {
+/** Opções de retry por job (em pg-boss v10 elas vão no send, não no createQueue). */
+export const INGEST_SEND_OPTIONS = { retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 60 * 30 } as const;
+
+/** Fila real (pg-boss). Nos testes entra uma fila que processa na hora. */
+export function pgBossQueue(boss: PgBoss) {
+  return {
+    async enqueue(job: IngestJob) {
+      await boss.send(INGEST_QUEUE, job, { ...INGEST_SEND_OPTIONS, singletonKey: job.bookId });
+    },
+  };
+}
+
+export async function registerIngestionWorker(deps: IngestDeps) {
   const { boss, log } = deps;
-  await boss.createQueue(INGEST_QUEUE, { retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 60 * 30 });
+  await boss.createQueue(INGEST_QUEUE);
   // Concorrência baixa: parsing é CPU-bound e embeddings têm rate limit.
   await boss.work<IngestJob>(INGEST_QUEUE, { batchSize: 1, pollingIntervalSeconds: 2 }, async ([job]) => {
-    const { bookId, userId } = job.data;
-    const t0 = Date.now();
-    try {
-      await processBook(deps, bookId, userId);
-      log.info({ bookId, userId, ms: Date.now() - t0 }, "ingest.done");
-    } catch (e) {
-      const permanent = e instanceof PermanentIngestError;
-      log.error({ bookId, userId, permanent, err: (e as Error).message }, "ingest.failed"); // sem conteúdo do livro
-      // Falha permanente não deve gastar as tentativas do pg-boss.
-      // TODO(bug conhecido, ver HANDOFF.md #2): falha na fase 2 não deveria marcar "failed" se o texto já está legível.
-      await setStatus(deps.db, userId, bookId, "failed", undefined, userFacingError(e));
-      if (permanent) return; // consome o job sem relançar
-      throw e;               // deixa o pg-boss reagendar
-    }
+    await runIngestJob(deps, job!.data, log);
   });
+}
+
+/** Corpo do job. Falha permanente é consumida (não relança); falha transitória relança para o pg-boss reagendar. */
+export async function runIngestJob(deps: Omit<IngestDeps, "boss"> & { boss?: PgBoss }, job: IngestJob, log: Logger = deps.log) {
+  const { bookId, userId } = job;
+  const t0 = Date.now();
+  try {
+    await processBook(deps, bookId, userId);
+    log.info({ bookId, userId, ms: Date.now() - t0 }, "ingest.done");
+  } catch (e) {
+    const permanent = e instanceof PermanentIngestError;
+    log.error({ bookId, userId, permanent, err: (e as Error).message }, "ingest.failed"); // sem conteúdo do livro
+    if (e instanceof IndexingFailed) {
+      // Bug #2 corrigido: o texto já está legível, então o livro continua "ready_to_read".
+      // A UI mostra "indexação de IA falhou, tentar de novo" (ingest_error preenchido).
+      await setStatus(deps.db, userId, bookId, "ready_to_read", undefined, "AI indexing failed. Try again.");
+      if (e.retryable) throw e.cause; // erro transitório (429/5xx/rede): o pg-boss tenta de novo
+      return;
+    }
+    await setStatus(deps.db, userId, bookId, "failed", undefined, userFacingError(e));
+    if (permanent) return; // consome o job sem relançar
+    throw e;               // deixa o pg-boss reagendar
+  }
+}
+
+/** Falha na fase 2 (embeddings), depois de o livro já estar legível. */
+export class IndexingFailed extends Error {
+  constructor(readonly cause: unknown, readonly retryable: boolean) { super("indexing failed"); }
 }
 
 export class PermanentIngestError extends Error {}
@@ -48,7 +75,7 @@ function userFacingError(e: unknown): string {
   return "Your book couldn't be processed. Try again.";
 }
 
-async function processBook({ db, storage, embeddings, log }: Deps, bookId: string, userId: string) {
+async function processBook({ db, storage, embeddings, log }: Omit<IngestDeps, "boss">, bookId: string, userId: string) {
   /* ---------- Fase 1: extração (o livro abre para leitura ao final) ---------- */
   const book = await withUser(db, userId, async (tx) => {
     const r = await tx.query(`SELECT format, storage_key, title, ingest_status FROM books WHERE id=$1 AND user_id=$2`, [bookId, userId]);
@@ -123,39 +150,49 @@ async function processBook({ db, storage, embeddings, log }: Deps, bookId: strin
 
   /* ---------- Fase 2: embeddings (em background, o usuário já pode ler) ---------- */
   await setStatus(db, userId, bookId, "embedding", 0.2);
+  let tokensUsed = 0;
+  try {
+    // Só embarca o que ainda não tem vetor do modelo atual (retomada após falha parcial).
+    const texts = chunks.map((c) => c.text);
+    let lastReported = 0;
+    const emb = await embeddings.embedDocuments(texts, async (done, total) => {
+      const p = 0.2 + 0.78 * (done / total);
+      if (p - lastReported >= 0.05 || done === total) {
+        lastReported = p;
+        await setStatus(db, userId, bookId, "embedding", p);
+      }
+    });
 
-  // Só embarca o que ainda não tem vetor do modelo atual (retomada após falha parcial).
-  const texts = chunks.map((c) => c.text);
-  let lastReported = 0;
-  const { vectors, tokensUsed } = await embeddings.embedDocuments(texts, async (done, total) => {
-    const p = 0.2 + 0.78 * (done / total);
-    if (p - lastReported >= 0.05 || done === total) {
-      lastReported = p;
-      await setStatus(db, userId, bookId, "embedding", p);
-    }
-  });
+    const { vectors } = emb;
+    tokensUsed = emb.tokensUsed;
 
-  await withUser(db, userId, async (tx) => {
-    const BATCH = 100;
-    for (let i = 0; i < chunkIds.length; i += BATCH) {
-      const ids = chunkIds.slice(i, i + BATCH);
-      const vecs = vectors.slice(i, i + BATCH).map((v) => `[${v.join(",")}]`);
-      await tx.query(
-        `UPDATE book_chunks AS c SET embedding = d.v::vector, embedding_model = $3
-         FROM (SELECT unnest($1::uuid[]) AS id, unnest($2::text[]) AS v) d
-         WHERE c.id = d.id AND c.user_id = $4`,
-        [ids, vecs, embeddings.model, userId],
-      );
-    }
-    await tx.query(`UPDATE books SET ingest_status='ready', ingest_progress=1 WHERE id=$1 AND user_id=$2`, [bookId, userId]);
-  });
+    await withUser(db, userId, async (tx) => {
+      const BATCH = 100;
+      for (let i = 0; i < chunkIds.length; i += BATCH) {
+        const ids = chunkIds.slice(i, i + BATCH);
+        const vecs = vectors.slice(i, i + BATCH).map((v) => `[${v.join(",")}]`);
+        await tx.query(
+          `UPDATE book_chunks AS c SET embedding = d.v::vector, embedding_model = $3
+           FROM (SELECT unnest($1::uuid[]) AS id, unnest($2::text[]) AS v) d
+           WHERE c.id = d.id AND c.user_id = $4`,
+          [ids, vecs, embeddings.model, userId],
+        );
+      }
+      await tx.query(`UPDATE books SET ingest_status='ready', ingest_progress=1, ingest_error=NULL WHERE id=$1 AND user_id=$2`, [bookId, userId]);
+    });
+  } catch (e) {
+    // Não deixa o livro "failed": o texto já abre para leitura.
+    const retryable = e instanceof EmbeddingError ? e.retryable : true;
+    throw new IndexingFailed(e, retryable);
+  }
 
   log.info({ bookId, userId, chunks: chunks.length, embeddingTokens: tokensUsed, model: embeddings.model }, "ingest.embedded");
 }
 
 async function setStatus(db: Db, userId: string, bookId: string, status: string, progress?: number, error?: string) {
-  await db.query(
+  // withUser (e não db.query direto): com uma role sem BYPASSRLS, o UPDATE sem app.user_id não acharia a linha.
+  await withUser(db, userId, (tx) => tx.query(
     `UPDATE books SET ingest_status=$3, ingest_progress=COALESCE($4, ingest_progress), ingest_error=$5 WHERE id=$1 AND user_id=$2`,
     [bookId, userId, status, progress ?? null, error ?? null],
-  );
+  ));
 }

@@ -40,10 +40,10 @@ export class OpenAICompatibleEmbeddings implements EmbeddingProvider {
   }
 }
 
-/* ---------- Mock determinístico (dev/testes; não usa rede) ---------- */
+/* ---------- Provedor FAKE determinístico (padrão em dev e nos testes; não usa rede nem chave) ---------- */
 
-export class MockEmbeddings implements EmbeddingProvider {
-  readonly model = "mock-hash-v1";
+export class FakeEmbeddings implements EmbeddingProvider {
+  readonly model = "fake-hash-v1";
   constructor(readonly dimensions = 1024) {}
 
   async embed(texts: string[]) {
@@ -131,19 +131,16 @@ export class EmbeddingService {
 }
 
 export function createEmbeddingService(env: {
-  EMBEDDING_PROVIDER: "openai" | "voyage" | "mock";
+  EMBEDDING_PROVIDER: "fake" | "openai";
   EMBEDDING_API_KEY?: string;
   EMBEDDING_MODEL: string;
   EMBEDDING_DIMENSIONS: number;
 }): EmbeddingService {
   switch (env.EMBEDDING_PROVIDER) {
-    case "mock":
-      return new EmbeddingService(new MockEmbeddings(env.EMBEDDING_DIMENSIONS));
+    case "fake":
+      return new EmbeddingService(new FakeEmbeddings(env.EMBEDDING_DIMENSIONS));
     case "openai":
       if (!env.EMBEDDING_API_KEY) throw new Error("EMBEDDING_API_KEY required");
       return new EmbeddingService(new OpenAICompatibleEmbeddings(env.EMBEDDING_MODEL, env.EMBEDDING_DIMENSIONS, env.EMBEDDING_API_KEY));
-    case "voyage":
-      // Voyage usa outro formato de requisição; implemente VoyageEmbeddings aqui.
-      throw new Error("voyage provider not implemented yet");
   }
 }

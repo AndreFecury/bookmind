@@ -45,11 +45,11 @@ ALTER TABLE book_chunks ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS chapters_owner ON chapters;
 CREATE POLICY chapters_owner ON chapters
-  USING (user_id = current_setting('app.user_id', true)::uuid);
+  USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
 
 DROP POLICY IF EXISTS chunks_owner ON book_chunks;
 CREATE POLICY chunks_owner ON book_chunks
-  USING (user_id = current_setting('app.user_id', true)::uuid);
+  USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
 
 -- Necessário para o endpoint PUT /books/:id/progress (ver HANDOFF.md)
 ALTER TABLE books
