@@ -1,0 +1,37 @@
+name: Android (build de debug)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "packages/shared/**"
+      - ".github/workflows/android.yml"
+
+jobs:
+  assemble-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - name: expo prebuild (gera o projeto Android nativo)
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build de debug (só arm64, para ser mais rápido)
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookmind-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
