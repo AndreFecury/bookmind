@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import type { WebViewMessageEvent } from "react-native-webview";
+import { WebView, type WebViewHandle } from "@/features/reader/WebView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { ArrowLeft, Type, List } from "lucide-react-native";
@@ -16,6 +17,7 @@ import { api } from "@/data/api";
 
 import { buildReaderHtml } from "@/features/reader/readerHtml";
 import { SelectionBar, type SelectionAction } from "@/features/reader/SelectionBar";
+import { ExplainSheet } from "@/features/ai/ExplainSheet";
 import { AppearanceSheet } from "@/features/reader/AppearanceSheet";
 import { useReaderStore } from "@/features/reader/useReaderStore";
 import { useReadingProgress } from "@/features/reader/useReadingProgress";
@@ -25,6 +27,10 @@ interface BookMeta {
   id: string; title: string; format: "epub" | "txt" | "pdf";
   position: ReadingPosition | null; ingestStatus: string; ingestProgress: number;
 }
+type FileUrlResponse =
+  | { kind: "epub"; url: string }
+  | { kind: "txt"; text: string; chapters: { title: string; start: number; end: number }[] }
+  | { status: string; error: string | null };
 interface TxtPayload { text: string; chapters: { title: string; start: number; end: number }[] }
 
 type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready" };
@@ -35,7 +41,7 @@ export default function ReaderScreen() {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
 
-  const web = useRef<WebView>(null);
+  const web = useRef<WebViewHandle>(null);
   const prefs = useReaderStore((s) => s.prefs);
   const hydrated = useReaderStore((s) => s.hydrated);
   const hydrate = useReaderStore((s) => s.hydrate);
@@ -51,6 +57,7 @@ export default function ReaderScreen() {
   const [showAppearance, setShowAppearance] = useState(false);
   const [toc, setToc] = useState<{ title: string; href: string }[]>([]);
   const [showToc, setShowToc] = useState(false);
+  const [explain, setExplain] = useState<{ action: "explain" | "simplify"; selection: SelectionPayload } | null>(null);
 
   const send = useCallback((m: ToWeb | { t: "open-epub"; base64: string; startCfi?: string } | { t: "open-txt"; payload: TxtPayload; startOffset?: number }) => {
     web.current?.postMessage(JSON.stringify(m));
@@ -77,10 +84,16 @@ export default function ReaderScreen() {
       const local = `${dir}${id}.${meta.format === "epub" ? "epub" : "json"}`;
       const info = await FileSystem.getInfoAsync(local);
       if (!info.exists) {
-        const { url } = await api.get<{ url: string }>(`/books/${id}/file-url`); // URL assinada de curta duração
-        const target = meta.format === "epub" ? url : `${url}`;
-        const res = await FileSystem.downloadAsync(target, local);
-        if (res.status !== 200) throw new Error("Download failed");
+        const f = await api.get<FileUrlResponse>(`/books/${id}/file-url`);
+        if ("kind" in f && f.kind === "txt") {
+          // TXT: a API devolve o texto normalizado + capítulos (offsets); gravamos o JSON para abrir offline.
+          await FileSystem.writeAsStringAsync(local, JSON.stringify({ text: f.text, chapters: f.chapters }));
+        } else if ("kind" in f && f.kind === "epub") {
+          const res = await FileSystem.downloadAsync(f.url, local); // URL assinada de curta duração
+          if (res.status !== 200) throw new Error("Download failed");
+        } else {
+          throw new Error("This book is still being prepared.");
+        }
       }
       setState({ kind: "ready" });
     } catch (e) {
@@ -103,7 +116,7 @@ export default function ReaderScreen() {
         const payload = JSON.parse(raw) as TxtPayload;
         send({ t: "open-txt", payload, startOffset: book.position?.kind === "txt" ? book.position.offset : undefined });
       }
-    } catch (e) {
+    } catch {
       setState({ kind: "error", message: "Couldn't open this book." });
     }
   }, [book, id, send]);
@@ -135,9 +148,8 @@ export default function ReaderScreen() {
   /* -------- 5. Ações da barra contextual -------- */
   const onAction = useCallback((a: SelectionAction) => {
     if (!selection) return;
-    // As ações de IA e marcação são implementadas nas Etapas 8 e 9.
-    // Aqui só roteamos: cada uma abre a superfície correspondente já existente.
-    router.push({ pathname: "/book/[id]/ask", params: { id, action: a, text: selection.text, context: selection.context, anchor: JSON.stringify(selection.anchor) } });
+    if (a === "explain" || a === "simplify") setExplain({ action: a, selection }); // sheet ligada a POST /books/:id/explain
+    else if (a === "ask") router.push({ pathname: "/book/[id]/ask", params: { id, text: selection.text } });
     send({ t: "clear-selection" });
     setSelection(null);
   }, [selection, router, id, send]);
@@ -179,8 +191,9 @@ export default function ReaderScreen() {
           bounces={false}
           overScrollMode="never"
           showsVerticalScrollIndicator={false}
-          contextMenuHidden      // Android: esconde o menu nativo de seleção
-          menuItems={[]}         // iOS 16+: remove itens do menu nativo
+          // `contextMenuHidden` não existe em react-native-webview 14 (risco #6 do HANDOFF confirmado).
+          // `menuItems` vazio remove os itens customizados; o menu nativo do Android precisa ser conferido em aparelho.
+          menuItems={[]}
           onShouldStartLoadWithRequest={(r) => r.url === "about:blank" || r.url.startsWith("data:")}
           style={{ backgroundColor: theme.bg }}
           accessibilityLabel="Book content"
@@ -219,7 +232,9 @@ export default function ReaderScreen() {
         </Animated.View>
       )}
 
-      {selection && <SelectionBar rect={selection.rect} onAction={onAction} bottomInset={insets.bottom} />}
+      {selection && <SelectionBar rect={selection.rect} onAction={onAction} bottomInset={insets.bottom} actions={["explain", "simplify", "ask"]} />}
+
+      {explain && <ExplainSheet bookId={id} action={explain.action} selection={explain.selection} onClose={() => setExplain(null)} />}
 
       <Modal visible={showAppearance} transparent animationType={reduce ? "none" : "slide"} onRequestClose={() => setShowAppearance(false)}>
         <Pressable style={styles.scrim} onPress={() => setShowAppearance(false)} accessibilityLabel="Close appearance" />

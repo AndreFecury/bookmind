@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { Sparkles, Lightbulb, AlignLeft, MessageCircle, Highlighter, StickyNote } from "lucide-react-native";
@@ -22,11 +22,13 @@ interface Props {
   rect: { x: number; y: number; width: number; height: number };
   onAction: (a: SelectionAction) => void;
   bottomInset: number;
+  /** Só as ações com lógica real aparecem (nada de botão sem função). Padrão: todas. */
+  actions?: SelectionAction[];
 }
 
 const BAR_H = 52;
 
-export function SelectionBar({ rect, onAction, bottomInset }: Props) {
+export function SelectionBar({ rect, onAction, bottomInset, actions }: Props) {
   const { width, height } = useWindowDimensions();
   const reduce = useReduceMotion();
 
@@ -46,7 +48,7 @@ export function SelectionBar({ rect, onAction, bottomInset }: Props) {
       accessibilityRole="toolbar"
       accessibilityLabel="Text actions"
     >
-      {ACTIONS.map(({ id, label, Icon, ai }) => (
+      {ACTIONS.filter((a) => !actions || actions.includes(a.id)).map(({ id, label, Icon, ai }) => (
         <Pressable
           key={id}
           accessibilityRole="button"

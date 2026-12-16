@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "BookMind",
+    "slug": "bookmind",
+    "scheme": "bookmind",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": { "bundleIdentifier": "app.bookmind.mobile", "supportsTablet": false },
+    "android": { "package": "app.bookmind.mobile" },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "experiments": { "typedRoutes": true }
+  }
+}
