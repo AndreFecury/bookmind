@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.turbo/
+.expo/
+android/
+ios/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+apps/mobile/assets/reader/

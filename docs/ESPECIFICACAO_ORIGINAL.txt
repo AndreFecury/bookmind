@@ -1,0 +1,1765 @@
+BOOKMIND AI — ESPECIFICAÇÃO COMPLETA DE DESENVOLVIMENTO DO APLICATIVO
+
+Você é um engenheiro de software sênior, arquiteto de sistemas, especialista em desenvolvimento mobile, UX/UI Designer e especialista em produtos baseados em Inteligência Artificial.
+
+Sua tarefa é PROJETAR E IMPLEMENTAR um aplicativo mobile completo chamado BookMind AI.
+
+O objetivo do aplicativo é transformar livros digitais em uma experiência de leitura, compreensão, revisão e aprendizado potencializada por Inteligência Artificial.
+
+O aplicativo deve ser inspirado no conceito visual e funcional apresentado no vídeo de referência fornecido, mas deve ser desenvolvido como um produto original, completo, funcional e tecnicamente consistente.
+
+NÃO crie apenas uma demonstração visual.
+
+NÃO crie apenas telas estáticas.
+
+NÃO utilize dados fictícios quando uma funcionalidade puder ser implementada de verdade.
+
+O resultado deve ser um aplicativo funcional, navegável, responsivo, escalável e preparado para produção.
+
+---
+
+1. VISÃO DO PRODUTO
+
+O BookMind AI deve funcionar como um:
+
+Leitor de livros + Tutor de IA + Segundo cérebro + Sistema de revisão + Base de conhecimento pessoal.
+
+A ideia central é simples:
+
+O usuário importa um livro.
+
+A aplicação processa o conteúdo.
+
+A Inteligência Artificial entende o conteúdo.
+
+O usuário lê normalmente.
+
+A qualquer momento, pode conversar com o livro.
+
+A IA deve conseguir explicar, resumir, contextualizar, relacionar e revisar informações presentes na obra.
+
+O aplicativo não deve parecer um chatbot convencional.
+
+A IA deve estar integrada à experiência de leitura.
+
+O usuário deve sentir que está "conversando com o próprio livro".
+
+---
+
+2. PRINCÍPIOS DO PRODUTO
+
+Priorize:
+
+- simplicidade
+- velocidade
+- legibilidade
+- inteligência contextual
+- baixa carga cognitiva
+- navegação intuitiva
+- estética premium
+- minimalismo
+- consistência visual
+- microinterações
+- acessibilidade
+- privacidade
+- funcionamento offline quando possível
+
+Evite:
+
+- excesso de botões
+- dashboards complexos
+- excesso de cores
+- gradientes exagerados
+- visual genérico de aplicativo de IA
+- excesso de cards
+- sombras pesadas
+- elementos decorativos sem função
+- telas sobrecarregadas
+
+O aplicativo deve parecer desenvolvido por uma equipe profissional de produto.
+
+---
+
+3. IDENTIDADE VISUAL
+
+A interface deve seguir uma estética:
+
+Minimalista + Futurista + Editorial + Terminal + Premium.
+
+Referências conceituais:
+
+- Apple
+- Linear
+- Raycast
+- Arc
+- VS Code
+- Warp
+- Notion
+- Kindle
+- leitores digitais premium
+
+Não copie nenhuma dessas interfaces literalmente.
+
+Use apenas os princípios de design como referência.
+
+---
+
+4. TEMA VISUAL
+
+O tema principal deve ser DARK MODE.
+
+Utilize:
+
+Fundo principal:
+#08090B
+
+Superfícies:
+#101216
+
+Superfícies secundárias:
+#151820
+
+Bordas:
+#242933
+
+Texto principal:
+#F5F7FA
+
+Texto secundário:
+#9299A6
+
+Azul de destaque:
+#4DA3FF
+
+Laranja de destaque:
+#FF8A3D
+
+Verde de sucesso:
+#48D597
+
+Vermelho:
+#FF5C5C
+
+As cores de destaque devem ser utilizadas com moderação.
+
+O aplicativo não deve parecer neon.
+
+---
+
+5. TIPOGRAFIA
+
+Utilize uma combinação de:
+
+- fonte sans-serif moderna para interface
+- fonte monoespaçada para elementos relacionados à IA, metadados e informações técnicas
+
+Sugestões:
+
+Interface:
+Inter / SF Pro / equivalente
+
+Monoespaçada:
+JetBrains Mono / IBM Plex Mono / equivalente
+
+A tipografia deve possuir excelente legibilidade em telas pequenas.
+
+---
+
+6. PRINCIPAL EXPERIÊNCIA
+
+A experiência principal deve seguir este fluxo:
+
+ABRIR APP
+
+↓
+
+BIBLIOTECA
+
+↓
+
+SELECIONAR LIVRO
+
+↓
+
+VISÃO GERAL DO LIVRO
+
+↓
+
+COMEÇAR LEITURA
+
+↓
+
+LER
+
+↓
+
+SELECIONAR TRECHO
+
+↓
+
+AÇÕES INTELIGENTES
+
+↓
+
+CONVERSAR COM IA
+
+↓
+
+SALVAR CONHECIMENTO
+
+↓
+
+REVISAR
+
+↓
+
+APRENDER
+
+---
+
+7. TELA DE SPLASH
+
+Criar uma splash screen extremamente minimalista.
+
+Fundo escuro.
+
+Logo:
+
+BOOKMIND
+
+AI
+
+O texto "AI" pode utilizar discretamente a cor azul.
+
+Adicionar uma animação curta de carregamento.
+
+A animação deve ser elegante e rápida.
+
+Não utilizar animações exageradas.
+
+---
+
+8. ONBOARDING
+
+Criar onboarding com no máximo 3 telas.
+
+Tela 1:
+
+"Read anything."
+
+Explique que o usuário pode importar seus livros.
+
+Tela 2:
+
+"Understand everything."
+
+Explique que a IA entende o conteúdo.
+
+Tela 3:
+
+"Remember what matters."
+
+Explique que o aplicativo transforma leitura em conhecimento.
+
+Adicionar botão:
+
+"Get Started"
+
+Permitir pular o onboarding.
+
+---
+
+9. AUTENTICAÇÃO
+
+Implementar:
+
+- Login
+- Cadastro
+- Google
+- Apple
+- Email e senha
+- Recuperação de senha
+
+A autenticação deve ser segura.
+
+Após autenticar, o usuário deve acessar sua biblioteca.
+
+---
+
+10. HOME / LIBRARY
+
+A tela principal deve ser uma biblioteca extremamente limpa.
+
+Topo:
+
+"Good evening"
+
+ou
+
+"Boa noite"
+
+Dependendo do idioma configurado.
+
+Abaixo:
+
+"Continue reading"
+
+Mostrar o livro atualmente em leitura.
+
+Exibir:
+
+- capa
+- título
+- autor
+- progresso
+- capítulo atual
+- tempo restante estimado
+
+Depois:
+
+"Your library"
+
+Exibir os livros em uma grade elegante.
+
+Cada livro deve apresentar:
+
+- capa
+- título
+- autor
+- progresso
+
+Adicionar botão flutuante ou discreto:
+
+"+ Add book"
+
+---
+
+11. IMPORTAÇÃO DE LIVROS
+
+Permitir importar:
+
+- PDF
+- EPUB
+- MOBI
+- AZW3
+- TXT
+- DOCX
+
+Também permitir futuramente:
+
+- Google Drive
+- Dropbox
+- OneDrive
+- arquivos locais
+
+Após selecionar o arquivo, mostrar uma tela:
+
+"Preparing your book..."
+
+Processos:
+
+1. Upload
+2. Extração do texto
+3. Identificação dos capítulos
+4. Identificação de páginas
+5. Normalização
+6. Indexação
+7. Chunking
+8. Embeddings
+9. Análise semântica
+10. Geração de metadados
+
+Mostrar progresso real.
+
+Não fingir processamento.
+
+---
+
+12. PROCESSAMENTO DE IA
+
+Após importar o livro, a aplicação deve:
+
+- extrair o texto
+- identificar capítulos
+- identificar seções
+- detectar títulos
+- detectar personagens
+- detectar conceitos
+- detectar entidades
+- detectar termos importantes
+- criar embeddings
+- criar índice semântico
+- gerar resumo global
+- gerar insights
+- preparar contexto para RAG
+
+Utilizar arquitetura RAG.
+
+O modelo não deve receber o livro inteiro em cada pergunta.
+
+Utilizar:
+
+Book
+
+→ Parser
+
+→ Chunking
+
+→ Embeddings
+
+→ Vector Database
+
+→ Semantic Search
+
+→ Relevant Context
+
+→ LLM
+
+→ Response
+
+---
+
+13. BOOK OVERVIEW
+
+Ao abrir um livro, mostrar:
+
+Capa
+
+Título
+
+Autor
+
+Progresso
+
+Tempo estimado restante
+
+Resumo
+
+Principais ideias
+
+Número de capítulos
+
+Insights
+
+Perguntas sugeridas
+
+Botão:
+
+"Continue reading"
+
+E:
+
+"Ask BookMind"
+
+---
+
+14. LEITOR
+
+O leitor deve ser a tela mais importante do aplicativo.
+
+Priorizar leitura.
+
+Não criar uma interface cheia de controles.
+
+Topo:
+
+← Voltar
+
+Capítulo atual
+
+⋯ Menu
+
+Centro:
+
+conteúdo do livro
+
+Rodapé:
+
+progresso
+
+número da página
+
+tempo restante
+
+Ao tocar na tela, mostrar controles.
+
+Ao tocar novamente, esconder.
+
+---
+
+15. TIPOGRAFIA DO LEITOR
+
+Permitir configurar:
+
+- tamanho
+- espaçamento
+- largura da coluna
+- alinhamento
+- fonte
+- brilho
+- tema
+
+Temas:
+
+Dark
+
+Light
+
+Sepia
+
+Black
+
+O usuário deve poder salvar preferências.
+
+---
+
+16. SELEÇÃO DE TEXTO
+
+Quando o usuário selecionar uma frase ou parágrafo, mostrar uma barra contextual.
+
+Ações:
+
+Explain
+
+Simplify
+
+Summarize
+
+Translate
+
+Example
+
+Analogy
+
+Ask AI
+
+Highlight
+
+Note
+
+Flashcard
+
+---
+
+17. EXPLAIN
+
+Ao selecionar:
+
+"Explain"
+
+A IA deve explicar o trecho em linguagem simples.
+
+Exemplo:
+
+"Explain this like I'm a beginner."
+
+A resposta deve utilizar o contexto do livro.
+
+---
+
+18. SIMPLIFY
+
+Transformar linguagem complexa em linguagem simples.
+
+Manter o significado original.
+
+Não distorcer o argumento do autor.
+
+---
+
+19. SUMMARIZE
+
+Permitir:
+
+- resumo da seleção
+- resumo da página
+- resumo do capítulo
+- resumo do livro
+
+Opções:
+
+Short
+
+Medium
+
+Detailed
+
+---
+
+20. TRANSLATE
+
+Permitir tradução do trecho selecionado.
+
+Idiomas:
+
+Português
+
+Inglês
+
+Espanhol
+
+Francês
+
+Alemão
+
+Italiano
+
+Japonês
+
+Chinês
+
+Permitir detectar automaticamente o idioma.
+
+---
+
+21. EXAMPLES
+
+Quando o usuário pedir exemplo, a IA deve gerar um exemplo prático relacionado ao conceito.
+
+---
+
+22. ANALOGY
+
+Criar analogias para conceitos difíceis.
+
+Exemplo:
+
+"Explain this using an analogy with programming."
+
+Permitir diferentes contextos.
+
+---
+
+23. ASK BOOKMIND
+
+Criar o principal recurso do aplicativo.
+
+Tela:
+
+"Ask anything about this book."
+
+Campo de entrada minimalista.
+
+Exemplos:
+
+"What is the author's main argument?"
+
+"Explain chapter 4."
+
+"Where does the author discuss discipline?"
+
+"How does this relate to chapter 2?"
+
+"What should I remember from this book?"
+
+---
+
+24. RAG
+
+Todas as respostas relacionadas ao livro devem utilizar RAG.
+
+Pipeline:
+
+User Question
+
+↓
+
+Query Understanding
+
+↓
+
+Semantic Search
+
+↓
+
+Retrieve relevant chunks
+
+↓
+
+Reranking
+
+↓
+
+Context assembly
+
+↓
+
+LLM
+
+↓
+
+Answer
+
+↓
+
+Source references
+
+A resposta deve indicar de onde veio a informação.
+
+Exemplo:
+
+"Chapter 4 · Page 87"
+
+Permitir tocar na referência e abrir diretamente o trecho correspondente.
+
+---
+
+25. ALUCINAÇÕES
+
+A IA deve ser instruída a:
+
+- nunca inventar conteúdo
+- nunca criar citações falsas
+- nunca atribuir ao autor algo não encontrado
+- informar quando a informação não estiver no livro
+- separar claramente inferência de informação explícita
+
+Quando não encontrar resposta:
+
+"I couldn't find enough information in this book to answer that reliably."
+
+---
+
+26. CHAT COM O LIVRO
+
+O chat deve preservar contexto.
+
+O usuário pode perguntar:
+
+"Quem é João?"
+
+Depois:
+
+"Qual era a relação dele com Maria?"
+
+Depois:
+
+"E como isso mudou?"
+
+A IA deve compreender o contexto da conversa.
+
+---
+
+27. CHAT COM O AUTOR
+
+Criar modo experimental:
+
+"Talk to the Author"
+
+A IA deve simular uma conversa baseada exclusivamente:
+
+- nos argumentos
+- conceitos
+- posicionamentos
+- estilo textual
+- informações presentes na obra
+
+Nunca afirmar que o autor realmente respondeu.
+
+Exibir:
+
+"AI-generated interpretation based on the book."
+
+---
+
+28. KEY INSIGHTS
+
+Criar tela:
+
+"Key Insights"
+
+Mostrar as principais ideias do livro.
+
+Cada insight deve possuir:
+
+Título
+
+Explicação
+
+Capítulo
+
+Página
+
+Importância contextual
+
+Permitir salvar.
+
+---
+
+29. AI JOURNAL
+
+Criar um diário de leitura inteligente.
+
+O usuário pode escrever:
+
+"Esse conceito me fez pensar..."
+
+A IA pode organizar a reflexão.
+
+Estrutura:
+
+Date
+
+Book
+
+Chapter
+
+Reflection
+
+AI interpretation
+
+Related concepts
+
+---
+
+30. NOTES
+
+Permitir criar notas.
+
+Cada nota deve possuir:
+
+- conteúdo
+- página
+- capítulo
+- trecho associado
+- data
+- tags
+
+---
+
+31. HIGHLIGHTS
+
+Permitir destacar:
+
+- amarelo
+- azul
+- laranja
+- verde
+
+As cores devem possuir significado configurável.
+
+---
+
+32. FLASHCARDS
+
+A IA deve gerar flashcards automaticamente.
+
+Formato:
+
+Pergunta
+
+↓
+
+Resposta
+
+O usuário pode:
+
+- lembrar
+- esquecer
+- difícil
+- fácil
+
+Utilizar algoritmo de repetição espaçada.
+
+---
+
+33. SPACED REPETITION
+
+Implementar sistema semelhante ao conceito de Anki.
+
+Cada flashcard deve possuir:
+
+- dificuldade
+- intervalo
+- próxima revisão
+- histórico
+
+A IA deve ajustar automaticamente a frequência.
+
+---
+
+34. DAILY REVIEW
+
+Criar tela:
+
+"Daily Review"
+
+Mostrar:
+
+- flashcards pendentes
+- conceitos para revisar
+- insights
+- perguntas
+- notas recentes
+
+Criar uma sessão diária de 5–10 minutos.
+
+---
+
+35. MIND MAP
+
+Gerar mapa mental automaticamente.
+
+Exemplo:
+
+BOOK
+
+├── Chapter 1
+│   ├── Concept A
+│   ├── Concept B
+│
+├── Chapter 2
+│   ├── Concept C
+│   └── Concept D
+│
+└── Main Argument
+
+O mapa deve ser interativo.
+
+Permitir zoom.
+
+Permitir tocar em cada conceito.
+
+---
+
+36. VOCABULARY BUILDER
+
+Detectar palavras importantes.
+
+Mostrar:
+
+Term
+
+Definition
+
+Context
+
+Example
+
+Chapter
+
+Adicionar ao vocabulário pessoal.
+
+---
+
+37. SEARCH
+
+Implementar busca híbrida:
+
+Keyword Search
+
++ 
+
+Semantic Search
+
+Exemplo:
+
+Buscar:
+
+"disciplina"
+
+Também encontrar:
+
+"autocontrole"
+
+"consistência"
+
+"hábitos"
+
+quando semanticamente relacionados.
+
+---
+
+38. READING PROGRESS
+
+Mostrar:
+
+Pages read
+
+Reading time
+
+Current chapter
+
+Estimated completion
+
+Daily streak
+
+Books completed
+
+Insights saved
+
+Flashcards created
+
+---
+
+39. ESTATÍSTICAS
+
+Criar dashboard minimalista.
+
+Métricas:
+
+Books
+
+Pages
+
+Hours
+
+Insights
+
+Notes
+
+Flashcards
+
+Review sessions
+
+Reading streak
+
+Não transformar o aplicativo em um sistema excessivamente gamificado.
+
+---
+
+40. NOTIFICAÇÕES
+
+Permitir:
+
+"Your daily review is ready."
+
+"Continue reading?"
+
+"You have 12 concepts to review."
+
+"You're almost done with Atomic Habits."
+
+Permitir desativar notificações.
+
+---
+
+41. OFFLINE
+
+O leitor deve funcionar offline.
+
+Permitir:
+
+- abrir livros baixados
+- ler
+- acessar highlights
+- acessar notas
+- consultar dados já processados
+
+Funcionalidades de IA podem exigir conexão quando não houver modelo local disponível.
+
+---
+
+42. BANCO DE DADOS
+
+Utilizar PostgreSQL.
+
+Estruturas principais:
+
+users
+
+books
+
+authors
+
+chapters
+
+pages
+
+book_chunks
+
+embeddings
+
+highlights
+
+notes
+
+flashcards
+
+reviews
+
+insights
+
+questions
+
+conversations
+
+messages
+
+reading_sessions
+
+vocabulary
+
+user_preferences
+
+---
+
+43. VECTOR DATABASE
+
+Utilizar pgvector ou solução equivalente.
+
+Cada chunk deve possuir embedding.
+
+Metadados:
+
+book_id
+
+chapter_id
+
+page_number
+
+chunk_index
+
+text
+
+embedding
+
+---
+
+44. BACKEND
+
+Arquitetura recomendada:
+
+Mobile App
+
+↓
+
+API
+
+↓
+
+Authentication
+
+↓
+
+Application Services
+
+↓
+
+AI Service
+
+↓
+
+RAG Pipeline
+
+↓
+
+Vector Database
+
+↓
+
+PostgreSQL
+
+↓
+
+Object Storage
+
+---
+
+45. TECNOLOGIA MOBILE
+
+Preferencialmente utilizar:
+
+Flutter
+
+OU
+
+React Native + TypeScript
+
+Escolher a tecnologia que permita maior estabilidade, performance e qualidade visual.
+
+Se utilizar Flutter:
+
+- Riverpod
+- GoRouter
+- Dio
+- Isar/Drift
+- Firebase Auth ou equivalente
+
+Se utilizar React Native:
+
+- TypeScript
+- Expo quando apropriado
+- React Navigation
+- Zustand
+- TanStack Query
+- SQLite
+- NativeWind ou solução equivalente
+
+---
+
+46. ARQUITETURA
+
+Utilizar arquitetura limpa.
+
+Separar:
+
+Presentation
+
+Domain
+
+Data
+
+Infrastructure
+
+Services
+
+AI
+
+Storage
+
+Authentication
+
+Navigation
+
+---
+
+47. COMPONENTES
+
+Criar componentes reutilizáveis:
+
+BookCard
+
+ProgressBar
+
+Reader
+
+ReaderToolbar
+
+AIButton
+
+AIChat
+
+MessageBubble
+
+InsightCard
+
+Flashcard
+
+NoteCard
+
+Highlight
+
+ChapterCard
+
+SearchBar
+
+BottomSheet
+
+ContextMenu
+
+MindMap
+
+StatisticsCard
+
+SettingsItem
+
+---
+
+48. ANIMAÇÕES
+
+As animações devem ser discretas.
+
+Utilizar:
+
+- fade
+- slide
+- scale
+- blur
+- spring
+- shared element transition
+
+Duração aproximada:
+
+120–300ms.
+
+Não utilizar animações exageradas.
+
+---
+
+49. MICROINTERAÇÕES
+
+Adicionar feedback para:
+
+- salvar highlight
+- criar nota
+- completar flashcard
+- finalizar capítulo
+- enviar pergunta
+- receber resposta
+- copiar texto
+
+Utilizar haptic feedback quando apropriado.
+
+---
+
+50. IA STREAMING
+
+As respostas da IA devem aparecer progressivamente.
+
+Não esperar a resposta inteira para mostrar.
+
+Utilizar streaming.
+
+A interface deve exibir um cursor ou indicador sutil enquanto a resposta está sendo gerada.
+
+---
+
+51. PROMPTS INTERNOS DA IA
+
+Criar sistema de prompts internos especializado.
+
+A IA deve saber:
+
+- livro atual
+- capítulo atual
+- página atual
+- trecho selecionado
+- histórico da conversa
+- preferências do usuário
+
+Prioridade de contexto:
+
+1. trecho selecionado
+2. capítulo atual
+3. livro atual
+4. histórico da conversa
+
+---
+
+52. PRIVACIDADE
+
+Livros do usuário devem ser tratados como dados privados.
+
+Implementar:
+
+- autenticação
+- autorização
+- criptografia
+- HTTPS
+- controle de acesso
+- isolamento por usuário
+- exclusão definitiva de livros
+
+Nunca permitir que um usuário acesse o conteúdo de outro usuário.
+
+---
+
+53. PERFORMANCE
+
+O aplicativo deve:
+
+- iniciar rapidamente
+- carregar biblioteca rapidamente
+- não bloquear a UI
+- processar arquivos em background
+- utilizar cache
+- paginar listas
+- lazy load
+- otimizar imagens
+- evitar reconstruções desnecessárias
+
+---
+
+54. RESPONSIVIDADE
+
+O aplicativo deve funcionar corretamente em:
+
+- smartphones pequenos
+- smartphones grandes
+- tablets
+
+Adaptar:
+
+- margens
+- tipografia
+- largura do texto
+- navegação
+- cards
+
+---
+
+55. ACESSIBILIDADE
+
+Implementar:
+
+- Dynamic Type
+- contraste adequado
+- áreas de toque adequadas
+- leitores de tela
+- labels
+- navegação acessível
+- redução de movimento
+
+---
+
+56. IDIOMAS
+
+Preparar arquitetura para internacionalização.
+
+Primeiros idiomas:
+
+Português
+
+Inglês
+
+A interface deve respeitar o idioma selecionado.
+
+---
+
+57. SETTINGS
+
+Criar configurações para:
+
+Appearance
+
+Language
+
+Reading
+
+AI
+
+Notifications
+
+Privacy
+
+Storage
+
+Account
+
+Subscription
+
+About
+
+---
+
+58. PERSONALIZAÇÃO DO LEITOR
+
+Permitir:
+
+Font size
+
+Font family
+
+Line height
+
+Margins
+
+Theme
+
+Brightness
+
+Scroll mode
+
+Page mode
+
+---
+
+59. HOME PERSONALIZADA
+
+A Home deve aprender os hábitos do usuário.
+
+Exibir dinamicamente:
+
+Continue Reading
+
+Daily Review
+
+Recent Insights
+
+Recommended Review
+
+Recent Books
+
+Reading Statistics
+
+---
+
+60. SISTEMA DE RECOMENDAÇÕES
+
+Futuramente permitir recomendar livros com base em:
+
+- interesses
+- histórico
+- conceitos estudados
+- categorias
+
+Mas não deve existir recomendação agressiva.
+
+---
+
+61. ASSINATURA
+
+Preparar arquitetura para:
+
+Free
+
+Pro
+
+Unlimited
+
+Não implementar paywall invasivo.
+
+A camada de assinatura deve ser facilmente substituível.
+
+---
+
+62. SEGURANÇA DA IA
+
+Nunca enviar dados de outro usuário.
+
+Nunca misturar contextos.
+
+Sempre utilizar user_id + book_id para isolamento.
+
+Validar todas as permissões no backend.
+
+---
+
+63. EXPERIÊNCIA PREMIUM
+
+O aplicativo deve transmitir:
+
+"Isso parece um produto que poderia ser lançado pela Apple."
+
+Não utilizar:
+
+- emojis excessivos
+- gradientes genéricos
+- excesso de glassmorphism
+- elementos enormes
+- fontes extravagantes
+- excesso de bordas
+- excesso de sombras
+
+O design deve ser sofisticado pela simplicidade.
+
+---
+
+64. ESTRUTURA DE NAVEGAÇÃO
+
+Bottom navigation:
+
+Library
+
+Discover
+
+Review
+
+Insights
+
+Profile
+
+O Reader deve funcionar como uma experiência independente e ocupar a tela inteira.
+
+---
+
+65. EMPTY STATES
+
+Criar estados vazios elegantes.
+
+Exemplo:
+
+"No books yet."
+
+"Import your first book and start building your knowledge."
+
+Botão:
+
+"Add your first book"
+
+---
+
+66. LOADING STATES
+
+Nunca mostrar telas congeladas.
+
+Utilizar:
+
+Skeleton loading
+
+Progress indicators
+
+Streaming
+
+Status de processamento
+
+---
+
+67. ERROR STATES
+
+Mensagens claras.
+
+Exemplo:
+
+"Something went wrong."
+
+"Your book couldn't be processed."
+
+"Try again."
+
+Não mostrar mensagens técnicas ao usuário final.
+
+Registrar detalhes técnicos nos logs.
+
+---
+
+68. LOGGING
+
+Implementar logs estruturados no backend.
+
+Registrar:
+
+- erros
+- processamento de livros
+- falhas de IA
+- latência
+- uso de tokens
+- operações importantes
+
+Nunca registrar conteúdo privado desnecessariamente.
+
+---
+
+69. TESTES
+
+Criar:
+
+Unit Tests
+
+Integration Tests
+
+Widget/UI Tests
+
+API Tests
+
+RAG Tests
+
+Authentication Tests
+
+File Processing Tests
+
+Testes de segurança.
+
+---
+
+70. QUALIDADE DA IA
+
+Criar conjunto de testes para avaliar:
+
+- factualidade
+- grounding
+- citações
+- relevância
+- contexto
+- alucinação
+
+---
+
+71. DESIGN SYSTEM
+
+Criar tokens:
+
+Colors
+
+Spacing
+
+Radius
+
+Typography
+
+Elevation
+
+Animation
+
+Icons
+
+Component sizes
+
+Todos os componentes devem utilizar o design system.
+
+---
+
+72. ÍCONES
+
+Utilizar ícones minimalistas.
+
+Preferência:
+
+Lucide
+
+SF Symbols quando disponível
+
+Material Symbols quando necessário
+
+Não misturar estilos de ícones.
+
+---
+
+73. PRINCIPAL DIFERENCIAL
+
+A aplicação deve possuir uma experiência chamada:
+
+"Book Intelligence Layer"
+
+Ela representa a camada de inteligência criada sobre cada livro.
+
+Quando um livro é importado, o sistema transforma a obra em uma base de conhecimento navegável.
+
+O usuário pode então:
+
+READ
+
+ASK
+
+UNDERSTAND
+
+CONNECT
+
+REVIEW
+
+REMEMBER
+
+---
+
+74. EXPERIÊNCIA FINAL
+
+O fluxo ideal deve ser:
+
+Usuário abre o aplicativo.
+
+Vê o livro que estava lendo.
+
+Continua exatamente de onde parou.
+
+Seleciona uma passagem.
+
+Pergunta:
+
+"Why is this important?"
+
+A IA responde.
+
+O usuário salva o insight.
+
+O sistema cria automaticamente um flashcard.
+
+Dias depois:
+
+"Daily Review"
+
+O aplicativo apresenta o conceito novamente.
+
+O usuário responde.
+
+A aplicação ajusta o intervalo de revisão.
+
+Assim, um livro deixa de ser apenas um arquivo.
+
+Ele se transforma em uma base de conhecimento pessoal.
+
+---
+
+75. IMPLEMENTAÇÃO
+
+Agora implemente o pr
