@@ -1,0 +1,41 @@
+{
+  "name": "@bookmind/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsup src/server.ts src/db/migrate-cli.ts --format esm --target node20 --clean",
+    "start": "node dist/server.js",
+    "migrate": "tsx --env-file=.env src/db/migrate-cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "test:unit": "vitest run --exclude \"**/*.int.test.ts\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.650.0",
+    "@aws-sdk/s3-request-presigner": "^3.650.0",
+    "@bookmind/shared": "workspace:*",
+    "@fastify/cors": "^10.0.1",
+    "@fastify/multipart": "^9.0.0",
+    "@node-rs/argon2": "^2.0.0",
+    "adm-zip": "^0.5.16",
+    "fast-xml-parser": "^4.5.0",
+    "fastify": "^5.0.0",
+    "jose": "^5.9.0",
+    "node-html-parser": "^6.1.13",
+    "pg": "^8.13.0",
+    "pg-boss": "^10.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.5",
+    "@types/node": "^22.7.0",
+    "@types/pg": "^8.11.10",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

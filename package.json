@@ -2,7 +2,9 @@
   "name": "bookmind",
   "private": true,
   "packageManager": "pnpm@9.12.0",
-  "engines": { "node": ">=20.11" },
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
     "dev": "turbo run dev --parallel",
     "build": "turbo run build",
@@ -10,10 +12,14 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "db:up": "docker compose -f infra/docker-compose.yml up -d",
-    "db:migrate": "pnpm --filter @bookmind/api migrate"
+    "db:migrate": "pnpm --filter @bookmind/api migrate",
+    "test:integration": "pnpm --filter @bookmind/api test"
   },
   "devDependencies": {
     "turbo": "^2.1.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "eslint": "^9.12.0",
+    "typescript-eslint": "^8.8.0",
+    "@eslint/js": "^9.12.0"
   }
 }
