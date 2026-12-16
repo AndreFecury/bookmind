@@ -35,6 +35,7 @@ export function bookRoutes(
       });
 
       priv.post("/books", async (req, reply) => {
+        if (!req.isMultipart()) return reply.code(400).send({ error: "no_file", message: "Envie um arquivo EPUB ou TXT." });
         const file = await req.file();
         if (!file) return reply.code(400).send({ error: "no_file", message: "Envie um arquivo EPUB ou TXT." });
         const buffer = await file.toBuffer(); // estoura com 413 acima do limite de upload
