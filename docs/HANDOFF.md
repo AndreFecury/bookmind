@@ -1,7 +1,31 @@
 # BookMind AI — HANDOFF
 
 > Documento de transição entre chats/contas. Leia inteiro antes de qualquer alteração.
-> Estado: **nada foi executado ainda.** Todo o código foi escrito, não validado.
+> Estado: ver "Estado atual" abaixo. As seções 5 a 7 descrevem o ponto de partida original e foram atualizadas onde o código mudou.
+
+## Estado atual
+
+Atualizado em 16/12/2026, depois da primeira execução (uma fatia vertical: importar → ler → selecionar → Explicar com citação verificável).
+
+**Rodou e passou (provedores FAKE, sem chave):**
+- `pnpm install`, `tsc --noEmit` (api, shared, mobile), `eslint` (api, shared, mobile).
+- API: 67 testes (37 de unidade + 30 de integração contra Postgres com pgvector; localmente com PGlite, o CI usa `pgvector/pgvector:pg16`). Inclui: auth com refresh rotativo e detecção de reuso, upload validado por conteúdo, ingestão de EPUB e TXT, Explicar e Perguntar em SSE, citações (ID inexistente descartado), isolamento entre usuários em todas as rotas e RLS com role restrita.
+- Fumaça por socket HTTP real do Explicar (SSE).
+- Mobile: `tsc` sem erros, `vitest` do parser de SSE e `expo prebuild --platform android`.
+
+**NÃO executado:** app em aparelho/emulador; LLM e embeddings reais; `pg-boss` contra Postgres real (nos testes a fila processa na hora); imagem Docker da API; o workflow de CI.
+
+**Bugs do HANDOFF original:**
+1. Guarda do tsquery: corrigida (`$7::text <> ''` + `NULLIF`), com teste de unidade (`toTsQuery("e o?") === null`) e de integração. Observação: no Postgres 17 (PGlite), `to_tsquery('simple','')` só emite um aviso e não lança erro; a guarda antiga estava semanticamente errada, mas o erro não reproduziu.
+2. Status na falha de embeddings: corrigido. O livro continua `ready_to_read` com `ingest_error` preenchido; a API expõe `indexingFailed`; `POST /books/:id/reindex` tenta de novo. Teste cobre o ciclo completo.
+6. `contextMenuHidden` **não existe** no `react-native-webview` 14 (erro de tipo). Foi removido; `menuItems={[]}` ficou. Precisa conferir em aparelho se o menu nativo do Android ainda aparece.
+10. `setStatus` agora usa `withUser`: com uma role sem `BYPASSRLS`, o UPDATE sem `app.user_id` não encontraria a linha.
+
+**Descobertas ao rodar:** `expo-file-system` do SDK 58 moveu a API antiga para `expo-file-system/legacy`; `react-native-webview` 14 tipa `WebView` como function component (wrapper em `features/reader/WebView.ts`); pg-boss v10 recebe as opções de retry no `send`, não no `createQueue`.
+
+**Mudanças de decisão:** provedores `fake` (padrão) no lugar de `mock`; `EMBEDDING_DIMENSIONS` precisa ser 1024 (validado no boot); `GET /books/:id/file-url` devolve `{kind:"epub",url}` ou `{kind:"txt",text,chapters}`.
+
+**Próximos passos:** abrir o app em um emulador e corrigir o que aparecer; configurar chaves reais e rodar a suíte de avaliação do RAG (grounding, citações, alucinação); Etapa 9 (highlights/notas com âncora e sync); `ai_usage`; deploy.
 
 ## 1. Produto
 
@@ -95,7 +119,7 @@ Decisão tomada sobre o schema: `book_chunks` tinha `embedding` inline; a 0002 a
 9. RLS não vale para owner/superuser; em dev o filtro explícito por `user_id` é a proteção real.
 10. Em `ingestion.worker.ts`, `setStatus` usa `db.query` fora de `withUser`, de propósito (atualização de status pelo próprio worker, filtrada por `user_id`).
 
-## 7. Falta para o leitor funcionar
+## 7. Falta para o leitor funcionar (FEITO na primeira execução; mantido como referência)
 
 - `GET /books/:id` → `{ id, title, format, position, ingestStatus, ingestProgress }`
 - `GET /books/:id/file-url` → URL assinada (EPUB) ou JSON `{ text, chapters:[{title,start,end}] }` montado de `chapters` + `normalized.txt` (TXT)
