@@ -94,11 +94,12 @@ Os testes de integração usam um Postgres de verdade: por padrão `postgres://b
 
 ## O que está pronto (e o que não está)
 
-**Executado e passando** (resultados no [relatório](docs/HANDOFF.md#estado-atual)):
+**Executado e passando** (detalhes em [docs/HANDOFF.md](docs/HANDOFF.md)):
 
 - Backend: auth (cadastro, login, refresh rotativo com detecção de reuso, logout), biblioteca (upload EPUB/TXT, listar, abrir, progresso, exclusão definitiva), worker de ingestão, retriever híbrido, Explicar e Perguntar em SSE, citações verificáveis, RLS.
 - 67 testes no total: 37 de unidade e 30 de integração (inclui um teste de que **um usuário não lê o livro de outro** em todas as rotas, e um de RLS com role restrita).
 - Fumaça por HTTP real (socket) do Explicar em streaming.
+- CI no GitHub Actions verde com `pgvector/pgvector:pg16` de verdade: install, typecheck (api, shared, mobile), lint, 67 testes e build da API.
 - App: `tsc` sem erros, `expo prebuild` ok, teste do parser de SSE.
 
 **Escrito, mas ainda NÃO executado:**
@@ -106,7 +107,6 @@ Os testes de integração usam um Postgres de verdade: por padrão `postgres://b
 - O app em um aparelho/emulador (tela do leitor, barra de seleção, sheet de Explicar, login, biblioteca).
 - Qualquer chamada a um LLM ou a embeddings reais. O provedor Anthropic e o de embeddings da OpenAI estão prontos, mas nunca foram chamados.
 - A API contra o `pg-boss` com Postgres de verdade e o Dockerfile (a fila real não foi exercitada; nos testes a fila processa na hora).
-- O workflow de CI (só roda depois do primeiro push).
 
 **Fica para depois:** login com Google e Apple, destaques e notas (a tabela existe), flashcards e FSRS, sync, estatísticas, PDF, assinatura Free/Pro, `ai_usage` (hoje só se registra a contagem de tokens no log), deploy (precisa de conta e de chave de API).
 

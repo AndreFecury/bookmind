@@ -13,7 +13,9 @@ Atualizado em 16/12/2026, depois da primeira execução (uma fatia vertical: imp
 - Fumaça por socket HTTP real do Explicar (SSE).
 - Mobile: `tsc` sem erros, `vitest` do parser de SSE e `expo prebuild --platform android`.
 
-**NÃO executado:** app em aparelho/emulador; LLM e embeddings reais; `pg-boss` contra Postgres real (nos testes a fila processa na hora); imagem Docker da API; o workflow de CI.
+**CI (GitHub Actions):** verde com Postgres + pgvector de verdade (`pgvector/pgvector:pg16`): install, typecheck, lint, 67 testes e build da API.
+
+**NÃO executado:** app em aparelho/emulador; LLM e embeddings reais; `pg-boss` contra Postgres real (nos testes a fila processa na hora); imagem Docker da API.
 
 **Bugs do HANDOFF original:**
 1. Guarda do tsquery: corrigida (`$7::text <> ''` + `NULLIF`), com teste de unidade (`toTsQuery("e o?") === null`) e de integração. Observação: no Postgres 17 (PGlite), `to_tsquery('simple','')` só emite um aviso e não lança erro; a guarda antiga estava semanticamente errada, mas o erro não reproduziu.
