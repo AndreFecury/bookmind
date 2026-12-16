@@ -42,7 +42,7 @@ export function neighborContext(
 
 function paragraphsBefore(text: string, pos: number): string {
   // início do parágrafo que contém `pos`
-  let p = text.lastIndexOf("\n\n", pos - 1);
+  const p = text.lastIndexOf("\n\n", pos - 1);
   const inPara = p >= 0 ? text.slice(p + 2, pos) : text.slice(0, pos);
   let out = inPara;
   // mais um parágrafo para trás
@@ -54,7 +54,7 @@ function paragraphsBefore(text: string, pos: number): string {
 }
 
 function paragraphsAfter(text: string, pos: number): string {
-  let p = text.indexOf("\n\n", pos);
+  const p = text.indexOf("\n\n", pos);
   if (p < 0) return text.slice(pos).slice(0, MAX_SIDE);
   let out = text.slice(pos, p);
   const q = text.indexOf("\n\n", p + 2);

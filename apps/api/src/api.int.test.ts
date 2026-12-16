@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EmbeddingError, EmbeddingService, FakeEmbeddings, type EmbeddingProvider } from "./rag/embedding.service";
+import { EmbeddingError, EmbeddingService, type EmbeddingProvider } from "./rag/embedding.service";
 import { createTestDb, dbAvailable, requireDb, type TestDb } from "./test/db";
 import { buildTestApp, parseSse, signUp, type TestApp } from "./test/app";
 import { makeEpub, makeTxt, multipartBody } from "./test/fixtures";
