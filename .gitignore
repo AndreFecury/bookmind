@@ -10,3 +10,6 @@ coverage/
 !.env.example
 *.log
 apps/mobile/assets/reader/
+
+# Dados do servidor de desenvolvimento (src/dev/pglite-api.ts)
+.data/

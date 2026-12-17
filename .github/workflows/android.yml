@@ -28,9 +28,9 @@ jobs:
       - name: expo prebuild (gera o projeto Android nativo)
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install
-      - name: Build de debug (só arm64, para ser mais rápido)
+      - name: Build de debug (arm64 para aparelho e x86_64 para emulador)
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --console=plain
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a,x86_64 --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: bookmind-debug-apk
