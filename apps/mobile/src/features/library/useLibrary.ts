@@ -17,10 +17,7 @@ export function useImportBook() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (file: { uri: string; name: string; mimeType?: string }) => {
-      const form = new FormData();
-      // React Native aceita { uri, name, type } como parte de arquivo no FormData.
-      form.append("file", { uri: file.uri, name: file.name, type: file.mimeType ?? "application/octet-stream" } as unknown as Blob);
-      return api.upload<BookSummary>("/books", form);
+      return api.uploadFile<BookSummary>("/books", { uri: file.uri, mimeType: file.mimeType });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });

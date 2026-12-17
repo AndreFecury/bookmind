@@ -6,6 +6,7 @@ import type { BookSummary } from "@bookmind/shared/schemas";
 import { colors, radius, hit } from "@bookmind/shared/design-tokens";
 import { Text } from "@/design-system/Text";
 import { Button } from "@/design-system/Button";
+import { ApiError } from "@/data/api";
 import { useAuth } from "@/features/auth/useAuth";
 import { useBooks, useDeleteBook, useImportBook, useReindex } from "@/features/library/useLibrary";
 
@@ -38,7 +39,8 @@ export default function LibraryScreen() {
     if (r.canceled || !r.assets[0]) return;
     const a = r.assets[0];
     importBook.mutate({ uri: a.uri, name: a.name, mimeType: a.mimeType }, {
-      onError: () => Alert.alert("Couldn't import", "Use an EPUB or TXT file under 50 MB."),
+      // Mostra o motivo real (do servidor ou da rede) em vez de culpar sempre o arquivo.
+      onError: (e) => Alert.alert("Couldn't import", e instanceof ApiError ? `${e.message} (${e.status})` : `Could not reach the server: ${e instanceof Error ? e.message : "network error"}`),
     });
   };
 

@@ -1,3 +1,4 @@
+import * as FileSystem from "expo-file-system/legacy";
 import * as SecureStore from "expo-secure-store";
 import type { TokenPair } from "@bookmind/shared/schemas";
 import { API_URL } from "./config";
@@ -84,6 +85,24 @@ export const api = {
   put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
   del: <T>(path: string) => request<T>("DELETE", path),
   upload: <T>(path: string, form: FormData) => request<T>("POST", path, form),
+  /** Envia um arquivo local como multipart pelo código nativo. O FormData com { uri, name, type } do RN não
+   *  funciona com o fetch do Expo ("Unsupported FormDataPart implementation"). */
+  uploadFile: async <T>(path: string, file: { uri: string; mimeType?: string }, retry = true): Promise<T> => {
+    const r = await FileSystem.uploadAsync(`${API_URL}${path}`, file.uri, {
+      httpMethod: "POST",
+      uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+      fieldName: "file",
+      mimeType: file.mimeType,
+      headers: session ? { authorization: `Bearer ${session.accessToken}` } : {},
+    });
+    if (r.status === 401 && retry && session && (await refresh())) return api.uploadFile<T>(path, file, false);
+    if (r.status < 200 || r.status >= 300) {
+      let j: { error?: string; message?: string } = {};
+      try { j = JSON.parse(r.body); } catch { /* sem corpo */ }
+      throw new ApiError(r.status, j.error ?? "error", j.message ?? `HTTP ${r.status}`);
+    }
+    return JSON.parse(r.body) as T;
+  },
 };
 
 export const authApi = {
