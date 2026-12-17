@@ -8,6 +8,10 @@ Leitor de livros com IA para o celular. Você importa um EPUB ou TXT, lê, **sel
 
 > **Status: em criação.** Existe uma fatia vertical que roda de ponta a ponta no backend e está ligada no app. Nada foi testado com um LLM ou um modelo de embeddings real (não há chave configurada) e o app **ainda não foi aberto em um aparelho ou emulador**. A seção [O que está pronto](#o-que-está-pronto-e-o-que-não-está) diz exatamente o que foi executado.
 
+![Gravação no emulador Android: cadastro, importar o EPUB, abrir o leitor, selecionar um trecho e tocar em Explicar; a resposta cita os trechos do livro](docs/bookmind-demo.gif)
+
+*Gravado no emulador Android (Pixel 7, API 36), com a API de desenvolvimento e os provedores **fake** de IA: cadastro, importar um EPUB, abrir o leitor, selecionar um trecho e tocar em Explicar. A resposta é do provedor fake (determinístico), não de um modelo de verdade; o que a tela mostra é a citação `[S1]` resolvida pelo servidor e a frase sem fonte marcada em cinza como interpretação.*
+
 ## Como funciona
 
 ```mermaid
@@ -100,11 +104,13 @@ Os testes de integração usam um Postgres de verdade: por padrão `postgres://b
 - 67 testes no total: 37 de unidade e 30 de integração (inclui um teste de que **um usuário não lê o livro de outro** em todas as rotas, e um de RLS com role restrita).
 - Fumaça por HTTP real (socket) do Explicar em streaming.
 - CI no GitHub Actions verde com `pgvector/pgvector:pg16` de verdade: install, typecheck (api, shared, mobile), lint, 67 testes e build da API.
-- App: `tsc` sem erros, `expo prebuild` ok, teste do parser de SSE e **build de debug do Android no GitHub Actions verde** (o APK é gerado, mas nunca foi instalado).
+- App: `tsc` sem erros, `expo prebuild` ok, teste do parser de SSE e **build de debug do Android no GitHub Actions verde** (arm64 e x86_64).
+- **App rodando de verdade no emulador** (Pixel 7, API 36, x86_64; APK de debug do CI, JS servido pelo Metro): cadastro, login, importar um EPUB pelo seletor de arquivos do Android, abrir o leitor (epub.js no WebView), selecionar um trecho, a barra Explicar/Simplificar/Perguntar e a folha do Explicar com citações e fontes. A API foi a de desenvolvimento (`apps/api/src/dev/pglite-api.ts`: mesmas rotas, Postgres-em-WASM e fila que processa na hora), com os provedores **fake**. O EPUB usado é o sintético dos testes, não um livro de domínio público.
+- Dois defeitos que só apareceram rodando o app, já corrigidos: (1) importar qualquer arquivo falhava com a mensagem "Use an EPUB or TXT file under 50 MB", mas a causa real era `Unsupported FormDataPart implementation` (o `FormData` com `{ uri, name, type }` não funciona com o `fetch` do Expo); o envio agora usa `uploadAsync` do `expo-file-system` e a tela mostra o motivo real do erro; (2) o CI só gerava APK arm64, que não roda no emulador x86_64; agora gera os dois.
 
 **Escrito, mas ainda NÃO executado:**
 
-- O app em um aparelho/emulador (tela do leitor, barra de seleção, sheet de Explicar, login, biblioteca).
+- O app em um **aparelho físico** (só rodou no emulador). Também não foram exercitados: reindexar, excluir livro, Simplificar e Perguntar, modo claro, refresh de sessão expirada, tela de erro de indexação.
 - Qualquer chamada a um LLM ou a embeddings reais. O provedor Anthropic e o de embeddings da OpenAI estão prontos, mas nunca foram chamados.
 - A API contra o `pg-boss` com Postgres de verdade e o Dockerfile (a fila real não foi exercitada; nos testes a fila processa na hora).
 
